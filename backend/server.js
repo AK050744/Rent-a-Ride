@@ -8,7 +8,11 @@ import vendorRoute from './routes/venderRoute.js'
 import cors from 'cors'
 import cookieParser from "cookie-parser";
 import { cloudinaryConfig } from "./utils/cloudinaryConfig.js";
+import path from "path";
+import { fileURLToPath } from "url";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const App = express();
 
@@ -17,13 +21,19 @@ App.use(express.json());
 App.use(cookieParser())
 
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 const port = 3000;
 
 mongoose
   .connect(process.env.mongo_uri)
-  .then(console.log("connected"))
-  .catch((error) => console.error(error));
+  .then(() => console.log("✅ MongoDB connected successfully"))
+  .catch((error) => {
+    console.error("❌ MongoDB connection error:", error.message);
+    console.log("⚠️  Server running without database. Please check your MongoDB Atlas cluster:");
+    console.log("   1. Ensure cluster is not paused");
+    console.log("   2. Add your IP to Network Access whitelist");
+    console.log("   3. Check your connection string");
+  });
 
   
 
